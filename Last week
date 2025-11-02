@@ -1,0 +1,32 @@
+# app.py
+import gradio as gr
+from huggingface_hub import InferenceClient
+
+# Initialize the Hugging Face API client (Replace with your own key)
+HF_API_KEY = "your_huggingface_api_key_here"
+client = InferenceClient("stabilityai/stable-diffusion-2", token=HF_API_KEY)
+
+# Function to generate image
+def generate_image(prompt):
+    try:
+        image = client.text_to_image(prompt, guidance_scale=7.5, num_inference_steps=50)
+        return image
+    except Exception as e:
+        return f"Error: {str(e)}"
+
+# Gradio UI
+with gr.Blocks(theme=gr.themes.Soft()) as demo:
+    gr.Markdown("# 🎨 AI Image Generator")
+    gr.Markdown("Enter a text prompt below to generate an AI image using Stable Diffusion.")
+    
+    with gr.Row():
+        with gr.Column(scale=1):
+            prompt = gr.Textbox(label="Enter your prompt", placeholder="e.g. A futuristic city at sunset", lines=2)
+            generate_btn = gr.Button("Generate Image", variant="primary")
+        with gr.Column(scale=2):
+            output_image = gr.Image(label="Generated Image")
+
+    generate_btn.click(fn=generate_image, inputs=prompt, outputs=output_image)
+
+# Run app
+demo.launch()
